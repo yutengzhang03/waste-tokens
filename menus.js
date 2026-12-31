@@ -28,7 +28,7 @@ export function menus(g,exit){
   }
   function score(){
     const end=g.winner!==null
-    const title=end?(g.winner===0?'胜利':'失败'):'对战数据'
+    const title=end?(g.winner===0?'胜利 · 敌方核心已摧毁':'失败 · 我方核心被摧毁'):'对战数据'
     const leave=()=>{close();exit()}
     modal(title+'　'+g.score.join('  :  ')+'　'+fmt(g.time),
       '<div class="scorelist">'+[0,1].map(t=>`<div class="scoreteam team${t}">

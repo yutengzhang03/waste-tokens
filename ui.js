@@ -6,14 +6,15 @@ export const panel=$('#panel')
 export const btn=(id,i,label='')=>`<button id="${id}" title="${label}" aria-label="${label}">${icon(i)}</button>`
 export const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':')
 export const laneNames={法师:'中路',辅助:'游走',战士:'上路',坦克:'上路',射手:'下路',刺客:'打野'}
-export const art=id=>'assets/'+id+'.webp'
+const asset=path=>typeof ASSET_TABLE==='undefined'?path:ASSET_TABLE[path]
+export const art=id=>asset('assets/'+id+'.webp')
 const cards=heroes.map((_,i)=>{
   const c=document.createElement('canvas')
   c.width=c.height=308
   const ctx=c.getContext('2d')
   ctx.scale(2,2);ctx.translate(-43,-10)
   drawHeroPreview(ctx,i,0)
-  return (i<8||i===12||i===14)?'assets/face/'+i+'.webp':c.toDataURL('image/webp',.94)
+  return i!==13?asset('assets/face/'+i+'.webp'):c.toDataURL('image/webp',.94)
 })
 export const custom={}
 export const head=id=>`<img src="${custom[id]||cards[id]}" alt="" draggable="false">`

@@ -166,3 +166,15 @@ test('a click against the outer rock wall resolves to a reachable point on the m
     assert.equal(p.goal,null)
   }
 })
+
+test('changing teammates preserves the selected hero and class balance', () => {
+  for (let id=0;id<heroes.length;id++) {
+    const teams=draft(id,1)
+    assert.notDeepEqual(teams[0],draft(id)[0])
+    assert.equal(teams[0][0],id)
+    assert.equal(new Set(teams.flat()).size,10)
+    const g=new Game(id,teams)
+    assert.deepEqual(g.heroes.map(u=>u.heroId),teams.flat())
+    for (const team of teams) assert.equal(new Set(team.map(i=>heroes[i].role)).size,5)
+  }
+})

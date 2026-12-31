@@ -8,12 +8,12 @@ const shop = [
   [0,3,1,6,5,8], [0,2,1,7,3,5], [0,4,1,5,8,2], [0,7,2,3,6,1], [0,1,5,4,3,8]
 ]
 const slot = id => roles.findIndex(r => r.includes(heroes[id].role))
-export function draft(heroId) {
+export function draft(heroId,rotation=0) {
   const ally = [heroId], enemy = []
   for (let i=0; i<5; i++) {
     const ids = heroes.map((_, j) => j).filter(j => slot(j) === i && j !== heroId)
-    if (slot(heroId) !== i) ally.push(ids.splice((heroId+i)%ids.length, 1)[0])
-    enemy.push(ids[(heroId+i+1)%ids.length])
+    if (slot(heroId) !== i) ally.push(ids.splice((heroId+i+rotation)%ids.length, 1)[0])
+    enemy.push(ids[(heroId+i+1+rotation)%ids.length])
   }
   return [ally, enemy]
 }

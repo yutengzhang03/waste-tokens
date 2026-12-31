@@ -15,8 +15,8 @@ const powers=[
   {name:'闪现',range:285,desc:'向指定方向瞬移。'},
   {name:'回城',range:0,desc:'引导 5 秒返回出生地，受到伤害会中断。'}
 ]
-export function play(id,leave){
-  const g=new Game(id), p=g.player, hero=heroes[id], skills=[...hero.skills,...powers]
+export function play(id,leave,teams){
+  const g=new Game(id,teams), p=g.player, hero=heroes[id], skills=[...hero.skills,...powers]
   const life=new AbortController()
   const on=(obj,event,handler)=>obj.addEventListener(event,handler,{signal:life.signal})
   const battle=$('#battle'), field=$('#field'),ctx=field.getContext('2d',{alpha:false})
@@ -53,6 +53,7 @@ export function play(id,leave){
     rally:()=>order(),withdraw:()=>order(true)}))$('#'+s).onclick=()=>{sound();fn()}
   const slots=Array.from(hud.querySelectorAll('.slot'))
   const cam={x:0,y:0,w:0,h:0}
+  const mobile=matchMedia('(pointer:coarse)')
   let scale=1, ratio=1, last=0, prevUI=-1, hp=p.hp, lastShot=0
   const keys=new Set()
   let mouse=null,drag=null,moveStick=null,pressed=false,mapTouch=null,hover=null
@@ -65,7 +66,7 @@ export function play(id,leave){
     camera()
   }
   function camera(){
-    const offset=matchMedia('(pointer:coarse)').matches?.33:.22
+    const offset=mobile.matches ? .33 : .22
     cam.x=clamp(p.x-cam.w*.5,-Math.max(100,cam.w*offset-p.x),SIZE-cam.w+Math.max(100,cam.w*offset-(SIZE-p.x)))
     cam.y=clamp(p.y-cam.h*.5,-Math.max(128,cam.h*.35-p.y),SIZE-cam.h+Math.max(95,cam.h*.36-(SIZE-p.y)))
   }
@@ -101,7 +102,8 @@ export function play(id,leave){
         nearest=dist;found=u
       }
     }
-    if(found)g.target(found)
+    if(found?.invuln)notice('先摧毁前方的防御塔')
+    else if(found)g.target(found)
     else g.move(pt.x,pt.y)
   }
   function updateStick(e){
@@ -216,6 +218,10 @@ export function play(id,leave){
   }
   function paintUI(){
     drawMap(map,g,cam)
+    battle.classList.toggle("danger",!p.dead&&p.hp/p.maxHp<.25)
+    battle.classList.toggle("fallen",p.dead)
+    attack.classList.toggle("active",pressed||keys.has(" "))
+    $("#rally").disabled=$("#withdraw").disabled=g.pingCd>0
     $('#kda').textContent=kda(p)
     $('#scores b:first-child').textContent=g.score[0]
     $('#scores b:last-child').textContent=g.score[1]
@@ -230,7 +236,7 @@ export function play(id,leave){
     $('#commands span').textContent=g.pingCd>0?Math.ceil(g.pingCd)+'s':''
     const status=$('#status')
     status.textContent=p.dead?'复活倒计时  '+Math.ceil(p.respawn):p.recall?'回城中  '+p.recall.toFixed(1):p.stun?'眩晕':p.hidden?'草丛隐蔽':''
-    $('#hint').textContent=g.time<9&&!p.goal&&!p.moving?'推荐'+laneNames[hero.role]+'  ·  点击地图或用 WASD 移动':''
+    $('#hint').textContent=g.time<9&&!p.goal&&!p.moving?'推荐'+laneNames[hero.role]+(mobile.matches?' · 拖摇杆或点地移动':'  ·  点击地图或用 WASD 移动'):''
     for(const ev of g.events.splice(0)){
       const line=document.createElement('div')
       line.textContent=ev.text;line.style.color=ev.color

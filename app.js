@@ -6,7 +6,7 @@ import { draft } from './sim.js'
 import { drawHeroPreview } from './render.js'
 import { play } from './battle.js'
 
-let selected=0, role='全部职业', mode=1, skill=0, loading=false
+let rotation=0, selected=0, role='全部职业', mode=1, skill=0, loading=false
 const lobby=$('#lobby'), preview=$('#preview').getContext('2d')
 preview.scale(4.5,4.5)
 buildSky()
@@ -28,7 +28,7 @@ $('#start').onclick=async()=>{
   play(selected,()=>{
     lobby.hidden=false
     requestAnimationFrame(animate)
-  })
+  },draft(selected,rotation))
   lobby.hidden=true;loading=false
   $('#start').innerHTML=fight
 }
@@ -75,8 +75,10 @@ function showHero(){
   document.querySelectorAll('.skill-row button').forEach((el,i)=>el.onclick=()=>{sound();showAbility(i)})
   showAbility(skill)
   showGrid()
-  $('#party').innerHTML=`<div class="section-title">我方阵容<span class="rule"></span></div><div class="face-row">${draft(selected)[0].map(portrait).join('')}</div>`
+  $('#party').innerHTML=`<div class="section-title">我方阵容<span class="rule"></span>${btn("reroll","swap","更换队友")}</div><div class="face-row">${draft(selected,rotation)[0].map(portrait).join('')}</div>`
   const stand=mode===1&&hasStand()
+  $("#reroll").onclick=()=>{rotation++;sound();showHero()}
+  $("#stand").classList.toggle("small",selected===5)
   lobby.classList.toggle('standing',stand)
   if(stand)$('#stand').src=art(selected)
   lobby.classList.toggle('illustrated',!!mode&&!stand)

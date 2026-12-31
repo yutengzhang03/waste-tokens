@@ -13,7 +13,7 @@ body,main,#sky,#splash,#shade,#stars,#field,#hud{position:absolute;inset:0}
 main{overflow:hidden;touch-action:none}
 #sky svg,#disc svg,#field{width:100%;height:100%;display:block}
 #sky{background:#1673b6}
-#shade{background:linear-gradient(90deg,#03142df5,#08234ca8 19%,#07245500 39% 60%,#08234ca8 80%,#03142df5),linear-gradient(0deg,#02112bf5,#071d4422 26%,transparent 80%,#031835a8)}
+
 #stage{position:absolute;left:49%;top:49%;width:min(48vw,73rem);aspect-ratio:1;transform:translate(-50%,-50%)}
 #preview{position:absolute;width:100%;top:0;filter:drop-shadow(0 0 1rem #a7f6ff66)}
 #disc{position:absolute;width:96%;left:2%;top:73%;filter:drop-shadow(0 2rem 2rem #05235d)}
@@ -51,7 +51,7 @@ h1{font:10.6rem/1.22 Brush;margin:.6rem 0 .6rem -.55rem;letter-spacing:.02em;tex
 .ability[aria-pressed=true]{border-color:#fff2b7;outline:1px solid #fff3bc;outline-offset:.4rem;box-shadow:0 0 2rem #e7c37899}
 .ability:hover,.hero:hover{transform:translateY(-.35rem)}
 #description .line{gap:1.4rem;font-size:2.25rem;letter-spacing:.17rem;font-family:var(--serif);font-weight:bold;color:var(--gold)}
-.tag{font:500 1.38rem/1.5 sans-serif;border:1px solid #fde7b780;padding:.1rem .65rem;letter-spacing:.04rem;border-radius:.25rem}
+.tag{font:500 1.38rem/1.5 sans-serif;border:1px solid #fde7b780;padding:.1rem .65rem;white-space:nowrap;letter-spacing:.04rem;border-radius:.25rem}
 #description p{margin:.9rem 0;color:#e5f4ff;font-size:1.74rem;letter-spacing:.05rem;line-height:1.7}
 #party{bottom:4.8rem;width:38rem}
 .section-title{font:700 2.35rem/1.4 var(--serif);color:var(--gold);gap:1.4rem;letter-spacing:.17rem}
@@ -188,4 +188,114 @@ kbd{border:1px solid #e7ebff66;padding:.15rem .5rem;color:#fff6dc;font:600 1.45r
   #shop{height:6.2rem;font-size:2rem}
   dialog{width:min(100rem,94vw);font-size:2.35rem}
   .tapbar button,#goods button,.scoreteam .row{font-size:2.2rem}
+}
+/* A tall display puts the roster under the stage. */
+@media (max-aspect-ratio: 1/1){
+  :root{font-size:min(1.56vw,.825dvh)}
+  #lobby{display:grid;grid-template-rows:9% 43% 48%}
+  header{height:9dvh;gap:1.4rem}
+  #brand{font-size:4.2rem}
+  #mode{display:none}
+  nav{gap:1.5rem}
+  nav button{font-size:2.1rem;padding:.6rem}
+  nav button:first-child:after{display:none}
+  #sky,#splash{height:55%;top:0}
+  #sky svg{transform:translateX(21vw)}
+  #shade,.illustrated #shade{background:linear-gradient(0deg,#03132d 45%,transparent 65%),linear-gradient(90deg,#03132d 21%,transparent 70%)}
+  #stage{width:min(64vw,46dvh);left:72%;top:27dvh}
+  #styles{left:72%;bottom:53dvh;width:max-content}
+  #styles button{font-size:2rem;padding:.8rem 1rem}
+  #bio{top:11dvh;width:43%;left:4vw}
+  .sub{font-size:2.1rem;letter-spacing:.25rem;gap:1rem}
+  .sub:after{width:4rem}
+  h1{font-size:7.6rem}
+  .traits{gap:.7rem}
+  .traits svg{display:none}
+  .traits b{font-size:2.2rem;padding-left:1rem}
+  .skill-row{gap:1.35rem;margin:3.7rem 0 2rem}
+  .skill-row .ability{width:5.45rem;height:5.45rem}
+  #description p{font-size:1.8rem;line-height:1.45}
+  #description .line{font-size:2.1rem;gap:.8rem}
+  #description .tag{font-size:1.42rem}
+  #party{display:none}
+  #roster{top:51%;height:46%;transform:none;width:min(92vw,54dvh);left:50%;translate:-50%}
+  #roster .section-title{font-size:2.55rem}
+  #filter{font-size:2.1rem}
+  #grid{grid-template-columns:repeat(5,1fr);gap:1.12rem;margin-top:1.3rem}
+  .hero{aspect-ratio:1/1.05}
+  .hero span{font-size:1.85rem}
+  #start{min-height:7.7rem}
+  #choices{bottom:100%;top:auto}
+  #notice{width:100%}
+  #battle{font-size:2.3rem}
+  #info{top:9rem;right:1rem;left:auto!important}
+  #buffs{left:auto;right:1rem;top:18rem}
+  #commands{top:26rem;right:.8rem}
+  #commands button{padding:1rem}
+  #scores{width:19rem;left:52%}
+  #scores b{min-width:3rem}
+  .topbar{right:.8rem}
+  .topbar button{padding:1rem}
+  .mapbox{width:18rem}
+  #feed{top:20rem;left:55%;width:70%}
+  #hint{width:92%;bottom:34rem}
+  #stick{left:5%;bottom:14rem;width:19rem;height:19rem}
+  #dock{right:2rem;bottom:4rem}
+  #dock button,#dock :is(.s3,.s4,.s5){width:9rem;height:9rem}
+  #dock .s0{right:13rem}
+  #dock .s1{right:10rem;bottom:12rem}
+  #dock .s2{bottom:16rem}
+  #dock #attack{width:12rem;height:12rem}
+  #dock .s3{right:34rem}
+  #dock .s4{right:23.5rem}
+  #dock .s5{right:44.5rem}
+  #goods{grid-template-columns:1fr}
+  .scoreteam .row{grid-template-columns:13rem 6rem 18rem 9rem;font-size:1.9rem}
+  .scoreteam .row>:last-child{display:none}
+  dialog{padding:2.5rem}
+}
+@media(max-aspect-ratio:1/1) and (min-aspect-ratio:7/10){
+  #roster{width:54dvh}
+  #stage{width:46dvh;left:69%}
+}
+@media(prefers-reduced-motion:reduce){#stars{display:none}}
+#dock .slot b{position:absolute;inset:0;display:grid;place-items:center}
+#dock .slot i:not([style*="none"])~svg{opacity:.5}
+#hud:has(#help-tip:not([hidden])) #hint{display:none}
+#party button{font-size:1.5rem;width:3rem;height:3rem}
+#party button:hover svg{transform:rotate(90deg);transition:transform .32s}
+#stand.small{height:72%;bottom:12.7%}
+@media (max-aspect-ratio:1/1){
+  #lobby{background:linear-gradient(180deg,#0d2d56,#03132d 44%)}
+  #bio #description .line{flex-wrap:wrap;gap:.3rem}
+  #bio #description .line .tag{margin-left:.4rem}
+  #sky svg{width:120%;transform:translateX(11vw)}
+  #feed div{font-size:1.6rem}
+  #commands{top:31rem}
+}
+@media (orientation:landscape) and (max-height:540px){
+  nav button,#filter,.hero span,#styles button{font-size:1.95rem}
+  #description p{font-size:2.15rem}
+  #party{bottom:3.4rem}
+  #party .section-title{font-size:2.1rem}
+  .face-row{margin-top:1.35rem}
+  #commands{top:10rem}
+}
+@media (max-aspect-ratio: 1/1) and (min-aspect-ratio: 55/100){
+  #bio{top:10dvh}
+  #bio .skill-row{margin:2rem 0}
+  #bio #description p{margin-top:.7rem}
+}
+#battle::after{content:'';pointer-events:none;position:absolute;inset:0;box-shadow:inset 0 0 12rem #ff2d4380;opacity:0;transition:opacity .45s}
+#battle.danger::after{opacity:1}
+#battle.fallen #field{filter:saturate(.24) brightness(.7)}
+#field{transition:filter .4s}
+#commands button:disabled{background:#0517279e}
+#hud #attack.active{box-shadow:0 0 2rem #ffdb88;transform:scale(.92)}
+@media(max-aspect-ratio: 1/2){
+  #party{bottom:11.2dvh;left:50%;translate:-50%;width:92vw;display:flex;align-items:center;justify-content:center;gap:2rem}
+  #party .section-title{font-size:1.72rem;gap:.7rem}
+  #party .rule{display:none}
+  .face-row{margin:0}
+  .face-row .portrait{width:5.4rem;height:5.4rem}
 }
