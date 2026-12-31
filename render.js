@@ -1302,7 +1302,8 @@ export function drawUnits(ctx,sim,x,y,w,h,time=sim.time) {
       c.restore()
     }
   }
-  units.sort((a,b)=>a.y-b.y)
+  // Keep the local hero visible in crowded melee and in front of the core.
+  units.sort((a,b)=>Number(a===player)-Number(b===player) || a.y-b.y)
   const fx=sim.fx.filter(f=>onScreen(f.x,f.y,f.r+200) || onScreen(f.tx,f.ty,f.r+200))
   const heroes=units.filter(u=>u.kind==='hero')
   const ui=Math.max(1,Math.min(1.5,(globalThis.devicePixelRatio || 1)/c.getTransform().a))
@@ -1342,6 +1343,7 @@ export function drawUnits(ctx,sim,x,y,w,h,time=sim.time) {
   }
   for (const u of heroes.reverse()) {
     let ty=u.y-heightOf(u)
+    if (!player.dead && u!==player && Math.abs(player.x-u.x)<88*ui && ty<player.y+26*ui && ty>player.y-92) ty=player.y-92
     // Nudge names apart when units meet in tight quarters.
     for (const row of tags) {
       if (Math.abs(row.y-ty)<40*ui && Math.abs(row.x-u.x)<101*ui) ty=row.y-40*ui
