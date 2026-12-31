@@ -155,3 +155,14 @@ test('squad orders move nearby bots, share a cooldown and expire', () => {
   assert.ok(nearby.every(h=>Math.hypot(h.x-fountains[0].x,h.y-fountains[0].y)<165))
   assert.equal(g.ping,null)
 })
+
+test('a click against the outer rock wall resolves to a reachable point on the map', () => {
+  const g=new Game(), p=g.player
+  for (const point of [[2971,4771],[1182,4725],[27,2872]]) {
+    g.move(...point)
+    assert.ok(g.player.goal.x>=p.r && g.player.goal.y>=p.r)
+    assert.ok(g.player.goal.x<=4800-p.r && g.player.goal.y<=4800-p.r)
+    for (let i=0;i<1200 && p.goal;i++) g.control(p,.04,{})
+    assert.equal(p.goal,null)
+  }
+})

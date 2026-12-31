@@ -58,8 +58,7 @@ for (const o of obstacles) {
 const localObstacles=p=>bins[binIndex(p.x)+binIndex(p.y)*binsPerRow]
 const clear = (a,b,r) => {
   const dx=b.x-a.x, dy=b.y-a.y
-  const steps=Math.ceil(Math.max(Math.abs(dx),Math.abs(dy))/binSize)||1
-  if (steps>4) {
+  if (Math.max(Math.abs(dx),Math.abs(dy))>binSize*4) {
     for (const o of obstacles) if (segmentD2(o,a,b)<sq(o.r+r)) return false
     return true
   }
@@ -80,9 +79,20 @@ function unblock(p, r) {
       Object.assign(p,forward(o,angle,o.r+r+1))
       moved=true
     }
-    if (!moved) break
+    if (!moved) return p
   }
-  return p
+  // A wall against the map edge can push a goal back outside the bounds.
+  // Project that request to a reachable cell instead of clamping in a loop.
+  return Object.assign(p,point(snapNode(p,r)))
+}
+function snapNode(p,r) {
+  let best, cost=Infinity
+  for (const b of graph) {
+    if (!b || !b.links.length || d2(p,b)>=cost) continue
+    if (r>28 && (b.x<r || b.y<r || b.x>SIZE-r || b.y>SIZE-r || !clear(b,b,r))) continue
+    best=b; cost=d2(p,b)
+  }
+  return best
 }
 const graph=[]
 const cell=60, count=SIZE/cell
@@ -155,7 +165,7 @@ function step(u,angle,amount) {
 }
 function stride(u,dt) {
   const river=Math.abs(u.x-u.y)<300 && Math.abs(u.x-2400)>165 && u.x>750 && u.x<4050
-  return dt*u.speed*(u.slow>0?.55:1)*(u.boost>0?1.45:1)*(river && u.peace>3?1.18:1)
+  return dt*u.speed*(u.slow>0 ? 0.55 : 1)*(u.boost>0 ? 1.45 : 1)*(river && u.peace>3 ? 1.18 : 1)
 }
 function walk(u,dest,dt) {
   let next=dest
@@ -276,6 +286,7 @@ export class Game {
     const u=this.player
     if (u.dead || !Number.isFinite(x+y)) return
     u.goal=unblock({x,y},u.r)
+    if (!nodeAt(u.goal)) u.goal=point(snapNode(u.goal,u.r))
     u.target=null; u.recall=0; u.path=null
   }
   target(unit) {
@@ -459,13 +470,13 @@ export class Game {
   attack(a,u) {
     if (a.swing>0 || u.dead || u.invuln) return
     a.angle=angleTo(a,u); a.exposed=2; a.attack=.32
-    a.swing=structure(a)?.9:1
+    a.swing=structure(a) ? 0.9 : 1
     let n=a.damage
     const i=a.heroId
     if (a.kind==='hero') {
       a.hits++
       if (i===5) { a.stacks=a.combo>0?Math.min(4,a.stacks+1):1; a.combo=2.2 }
-      a.swing=(a.range>230?.9:.82)/(1+a.haste+a.stacks*.1+(a.flurry>0?.7:0))
+      a.swing=(a.range>230 ? 0.9 : 0.82)/(1+a.haste+a.stacks*.1+(a.flurry>0 ? 0.7 : 0))
       if (i===12 && (u.kind==='hero' || u.kind==='monster')) a.cd[0]=Math.max(0,a.cd[0]-.6)
       if (i===13 && a.hits%3===0) {
         a.boost=1.5
@@ -491,10 +502,10 @@ export class Game {
       if (u.kind==='hero') n*=.54
       else if (structure(u)) n*=a.type==='siege'?1.75:.72
     }
-    this.effect(a.range>180?'shot':'beam',a,a,structure(a)?11:a.kind==='minion'?4:8,a.color,a.range>180?.21:.14,u)
+    this.effect(a.range>180?'shot':'beam',a,a,structure(a)?11:a.kind==='minion'?4:8,a.color,a.range>180 ? 0.21 : 0.14,u)
     const amount=this.hurt(a,u,n)
     if (a.kind==='hero' && !structure(u)) {
-      this.heal(a,amount*(a.drain+(i===1?.18:0)))
+      this.heal(a,amount*(a.drain+(i===1 ? 0.18 : 0)))
       if (i===0 && a.hits%3===0) {
         this.effect('blast',a,u,112,a.color)
         for (const b of this.victims(a,u,112)) this.hurt(a,b,n*.75)
@@ -519,7 +530,9 @@ export class Game {
     if (!target || near(a,target,1)) target=forward(a,a.angle,range)
     if (kind!=='self') a.angle=angleTo(a,target)
     const end=forward(a,a.angle,kind==='line'?range:Math.min(range,dist(a,target)))
-    a.cd[slot]=a.cdMax[slot]=(data?.cd??(slot===4?60:50))*(slot<3?1-a.cdr-(a.buffs.blue>0?.15:0):1)
+    const cooldown=data?.cd ?? (slot===4 ? 60 : 50)
+    const reduction=slot<3 ? a.cdr+(a.buffs.blue>0 ? 0.15 : 0) : 0
+    a.cd[slot]=a.cdMax[slot]=cooldown*(1-reduction)
     a.recall=0; a.exposed=2; a.attack=.32
     const damage=(factor)=>factor*a.damage
     const hit=(b,power,slow=0,stun=0)=>{
@@ -531,6 +544,7 @@ export class Game {
     }
     const jump=()=>{
       unblock(end,a.r)
+      if (!nodeAt(end)) Object.assign(end,point(snapNode(end,a.r)))
       this.effect('dash',a,a,32,color,.25,end)
       Object.assign(a,end); a.path=null
       if (a===this.player) a.goal=null
@@ -891,7 +905,7 @@ export class Game {
       if (u.stun>0) continue
       if (u.kind==='hero') {
         const fountain=near(u,fountains[u.team],268)
-        const regen=fountain?.28:u.peace>4?(u.heroId===10?.03:.01):.001
+        const regen=fountain ? 0.28 : u.peace>4 ? (u.heroId===10 ? 0.03 : 0.01) : 0.001
         this.heal(u,dt*(u.maxHp*regen+u.regen))
         if (u===this.player) this.control(u,dt,input)
         else this.bot(u,dt)
