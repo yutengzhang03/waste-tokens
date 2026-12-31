@@ -223,31 +223,23 @@ const costumes={
 
 function dumpling() {
   const brown='#693215', lemon=grad(-18,-54,15,-5,'#fff99a','#ffcd2c','#ef8021')
-  path('M-9 -29Q-40 -17 -46 -35Q-48 -11 -24 -8L2 -8Z',lemon,brown,2)
-  for (let i=0;i<3;i++) {
-    const x=-26-i*7,y=-17-i*i*2.2
-    c.save()
-    c.translate(x,y)
-    path('M-5 -4L0 -11L6 -4Z','#ff9b20',brown,1.1)
-    c.restore()
-  }
   oval(0,-27,24,24,lemon,brown,2.4)
   oval(2,-23,16,17,'#fff6cd','#f6c557',1)
   mirror(()=>{
     oval(20,-30,6,9,lemon,brown,1.6)
     oval(13,-7,9,7,lemon,brown,1.8)
-    for (let i=0;i<3;i++) oval(i*3.5+10,-4,1.7,2.6,'#fff7df')
+    for (let i=0;i<3;i++) oval(i*3.5+10,-4,1.7,2.3,'#a2602b')
   })
   oval(0,-58,25,23,lemon,brown,2.2)
-  const bob=grad(-13,-83,2,-47,'#ac6438','#6b3222','#402334')
-  path('M-19 -34C-36 -31 -31 -55 -24 -73Q-17 -86 6 -81Q28 -80 30 -49Q37 -30 17 -35Q26 -57 7 -71Q-20 -56 -21 -56Q-22 -43 -16 -35Z',bob,brown,2)
-  path('M-17 -68Q-9 -82 8 -76L-1 -75L4 -72Q-10 -74 -17 -68Z','#f2ac65')
+  const bob=grad(-13,-83,2,-47,'#704434','#47271b','#311a19')
+  path('M-14 -38L-25 -39C-30 -63 -20 -88 7 -81Q27 -81 24 -56Q19 -66 8 -72Q-17 -68 -14 -38Z',bob,brown,2)
+  path('M-20 -63Q-15 -78 4 -79Q-11 -75 -20 -63Z','#92604b')
   mirror(()=>{
     oval(9,-54,5.2,3.8,'#fff9ea')
     oval(8,-54,3.9,3.9,grad(8,-56,8,-50,'#2f1924','#814326'))
     path('M4 -55Q7 -60 16 -57L12 -55Q9 -58 4 -55Z','#311628',brown,.75)
     circle(7,-55,1.25,snow)
-    oval(12,-49,4.2,2,'#ff9859')
+
     path('M5 -60Q9 -62 12 -60',null,brown,1.7)
   })
   path('M-5 -47Q0 -43 5 -47Q0 -46 -5 -47Z','#c54b19','#b45823',.75)
